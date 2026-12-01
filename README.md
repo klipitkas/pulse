@@ -59,9 +59,23 @@ Open **http://127.0.0.1:3000**.
 
 ## Connect Your App
 
-### 1. Create a read-only database role
+Pulse connects to your app's **DBOS system database**—the same PostgreSQL URL you pass to DBOS as `systemDatabaseUrl` (TypeScript) or `system_database_url` (Python), containing the `dbos` schema.
 
-Run this against your app's **DBOS system database** (the one containing the `dbos` schema):
+### Fast local test (Docker, no config file)
+
+```bash
+docker run --rm -p 127.0.0.1:3000:3000 \
+  -e HOST=0.0.0.0 \
+  -e PULSE_APP_NAME="My DBOS App" \
+  -e PULSE_APP_DATABASE_URL='postgres://user:pass@host.docker.internal:5432/my_app_dbos_sys' \
+  ghcr.io/klipitkas/pulse:latest
+```
+
+Open **http://127.0.0.1:3000** (check `/readyz` to verify database connectivity).
+
+### Production / multi-app setup (Docker + read-only role)
+
+**1. Create a read-only database role** on your DBOS system database:
 
 ```sql
 CREATE ROLE pulse_ro LOGIN PASSWORD '…';
@@ -72,9 +86,9 @@ ALTER DEFAULT PRIVILEGES FOR ROLE <app_db_role> IN SCHEMA dbos GRANT SELECT ON T
 ALTER ROLE pulse_ro SET default_transaction_read_only = on;
 ```
 
-*(Optional)* To enable cancel/resume/fork, create a separate `pulse_actions` role using the grants in [`docker/postgres/init.sh`](docker/postgres/init.sh).
+*(Optional)* To enable cancel/resume/fork, create a `pulse_actions` role using the grants in [`docker/postgres/init.sh`](docker/postgres/init.sh), set `actionsDatabase` on the app, and set `server.actions: true` (or `ACTIONS_ENABLED=true`).
 
-### 2. Create `config.yaml`
+**2. Create `config.yaml`:**
 
 ```yaml
 apps:
@@ -82,9 +96,11 @@ apps:
     name: Orders API
     database: ${ORDERS_RO_URL}
     language: ts # ts | py | go | java
+    # schema: dbos             # set if you customized DBOS's system schema name
+    # applicationName: orders  # set if multiple DBOS apps share one system DB
 ```
 
-### 3. Run
+**3. Run with Docker:**
 
 ```bash
 docker run -d --name pulse --read-only --tmpfs /tmp --cap-drop ALL \
@@ -96,7 +112,7 @@ docker run -d --name pulse --read-only --tmpfs /tmp --cap-drop ALL \
 
 *(To build from source instead: `docker build -t pulse .` and use `pulse` as the image.)*
 
-Open **http://127.0.0.1:3000** (or tunnel via `ssh -L 3000:localhost:3000 your-server`). Check `/readyz` to verify database connectivity.
+Open **http://127.0.0.1:3000** (or tunnel via `ssh -L 3000:localhost:3000 your-server`).
 
 ## Configuration
 
