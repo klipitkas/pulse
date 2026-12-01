@@ -1,0 +1,61 @@
+/* Pulse light theme: token overrides only (pulse.css holds every rule). Loaded with a `media`
+   attribute the server sets from the pulse_theme cookie: "all" (Light), "not all" (Dark), or
+   "(prefers-color-scheme: light)" (System, the default). One list, so it's defined once. */
+:root {
+  color-scheme: light;
+
+  --fg: 23 23 23;
+  --shadow-k: 0.22;
+  --backdrop: rgb(0 0 0 / 0.45);
+
+  --ground: #f7f7f6;
+  --panel: #ffffff;
+  --card: #f7f7f6;
+  --inset: #ffffff;
+  --popover: #ffffff;
+  --table-head: #f3f3f2;
+  --raised: #ffffff;
+  --avatar: #ededeb;
+  --check-bg: #ffffff;
+  --danger: #c4262d;
+  --danger-hover: #ad1f25;
+  --on-accent: #ffffff;
+
+  --hover: rgb(23 23 23 / 0.04);
+  --active: rgb(23 23 23 / 0.06);
+  --hairline: rgb(23 23 23 / 0.08);
+  --edge: rgb(23 23 23 / 0.11);
+  --edge-strong: rgb(23 23 23 / 0.2);
+
+  --ink: #171717;
+  --ink-2: #5c5c5c;
+  --ink-3: #6f6f6f; /* #8a8a8a fails AA for small text on #f7f7f6; darkened */
+
+  --accent: #2563ff;
+  --brand-tile: #e6edff;
+  --c-error-on-tint: #b8292f;
+  --c-amber-on-tint: #8a590c;
+  --brand-mark: #2563ff;
+  --accent-hover: #1d4ed8;
+  --accent-soft: rgb(37 99 255 / 0.18);
+  --focus: #2563ff;
+
+  --c-success: #16813e;
+  --c-error: #d1343a;
+  --c-pending: #2563ff;
+  --c-amber: #8f5c0c; /* text-safe amber: AA 4.5 on #f7f7f6 and white (tested in theme.test.tsx) */
+  --c-violet: #7c4ddb;
+  --c-grey: #767676;
+
+  --syn-key: var(--ink);
+  --syn-str: #1c7a3a;
+  --syn-num: #1d4ed8;
+  --syn-null: var(--ink-3);
+  --syn-punc: #6f6f6f;
+
+  --control-bg: #ffffff;
+  --control-bg-hover: #fafaf9;
+  --control-border-open: rgb(23 23 23 / 0.28);
+
+  --shadow-pop: 0 0 0 0.5px rgb(23 23 23 / 0.14), 0 12px 32px rgb(0 0 0 / 0.1), 0 2px 8px rgb(0 0 0 / 0.06);
+}

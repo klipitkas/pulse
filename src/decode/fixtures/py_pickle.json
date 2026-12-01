@@ -1,0 +1,80 @@
+[
+  {
+    "name": "dbos3_7_0_error_app",
+    "generator": "dbos==3.7.0 python 3.11.15 serialize_exception",
+    "serialization": "py_pickle",
+    "text": "gASVgwAAAAAAAACMDXNob3AucGF5bWVudHOUjAxQYXltZW50RXJyb3KUk5SMMENhcmQgZGVjbGluZWQgZm9yIG8tMWEyMzE1NTQ6IGluc3VmZmljaWVudCBmdW5kc5SFlFKUfZQojAhvcmRlcl9pZJSMCm8tMWEyMzE1NTSUjAlyZXRyeWFibGWUiXViLg=="
+  },
+  {
+    "name": "dbos3_7_0_error_builtin",
+    "generator": "dbos==3.7.0 python 3.11.15 serialize_exception",
+    "serialization": "py_pickle",
+    "text": "gASVSgAAAAAAAACMCGJ1aWx0aW5zlIwKVmFsdWVFcnJvcpSTlIwoVW5nw7xsdGlnZSBFaW5nYWJlOiBxdWFudGl0eSBtdXN0IGJlID4gMJSFlFKULg=="
+  },
+  {
+    "name": "dbos3_7_0_args_nested",
+    "generator": "dbos==3.7.0 python 3.11.15 serialize_args",
+    "serialization": "py_pickle",
+    "text": "gASVqwAAAAAAAAB9lCiMBGFyZ3OUfZSMBW9yZGVylH2UKIwCaWSUjANvLTGUjAVpdGVtc5RdlCh9lCiMA3NrdZSMA0EtMZSMA3F0eZRLAnV9lChoCowDQi03lGgMSwF1ZYwEbm90ZZSMLs6gzrHPgc6szrTOv8+DzrcgzrzOtc+Ezqwgz4TOuc+CIDUgzrwuzrwuIPCfmICUdXOFlIwGa3dhcmdzlH2UjAdkcnlfcnVulIhzdS4="
+  },
+  {
+    "name": "dbos3_7_0_output_text",
+    "generator": "dbos==3.7.0 python 3.11.15 serialize_value",
+    "serialization": "py_pickle",
+    "text": "gASVQgAAAAAAAACMPkhlcmUgaXMgdGhlIHN1bW1hcnkgeW91IGFza2VkIGZvci4KClRoZSBvcmRlciBzaGlwcGVkIG9uIHRpbWUulC4="
+  },
+  {
+    "name": "dbos3_7_0_error_app_protocol0",
+    "generator": "python 3.11.15 base64(pickle.dumps(err, protocol=0))",
+    "serialization": "py_pickle",
+    "text": "Y3Nob3AucGF5bWVudHMKUGF5bWVudEVycm9yCnAwCihWQ2FyZCBkZWNsaW5lZCBmb3Igby0xYTIzMTU1NDogaW5zdWZmaWNpZW50IGZ1bmRzCnAxCnRwMgpScDMKKGRwNApWb3JkZXJfaWQKcDUKVm8tMWEyMzE1NTQKcDYKc1ZyZXRyeWFibGUKcDcKSTAwCnNiLg=="
+  },
+  {
+    "name": "dbos3_7_0_error_app_protocol2",
+    "generator": "python 3.11.15 base64(pickle.dumps(err, protocol=2))",
+    "serialization": "py_pickle",
+    "text": "gAJjc2hvcC5wYXltZW50cwpQYXltZW50RXJyb3IKcQBYMAAAAENhcmQgZGVjbGluZWQgZm9yIG8tMWEyMzE1NTQ6IGluc3VmZmljaWVudCBmdW5kc3EBhXECUnEDfXEEKFgIAAAAb3JkZXJfaWRxBVgKAAAAby0xYTIzMTU1NHEGWAkAAAByZXRyeWFibGVxB4l1Yi4="
+  },
+  {
+    "name": "dbos3_7_0_error_app_protocol5",
+    "generator": "python 3.11.15 base64(pickle.dumps(err, protocol=5))",
+    "serialization": "py_pickle",
+    "text": "gAWVgwAAAAAAAACMDXNob3AucGF5bWVudHOUjAxQYXltZW50RXJyb3KUk5SMMENhcmQgZGVjbGluZWQgZm9yIG8tMWEyMzE1NTQ6IGluc3VmZmljaWVudCBmdW5kc5SFlFKUfZQojAhvcmRlcl9pZJSMCm8tMWEyMzE1NTSUjAlyZXRyeWFibGWUiXViLg=="
+  },
+  {
+    "name": "dbos3_7_0_hostile_os_system",
+    "generator": "python 3.11.15 base64(pickle.dumps(Evil(), protocol=4)), a REDUCE of os.system",
+    "serialization": "py_pickle",
+    "text": "gASVMQAAAAAAAACMBXBvc2l4lIwGc3lzdGVtlJOUjBZ0b3VjaCAvdG1wL3B1bHNlLXB3bmVklIWUUpQu"
+  },
+  {
+    "name": "dbos3_7_0_hostile_os_system_protocol0",
+    "generator": "python 3.11.15 base64(pickle.dumps(Evil(), protocol=0))",
+    "serialization": "py_pickle",
+    "text": "Y3Bvc2l4CnN5c3RlbQpwMAooVnRvdWNoIC90bXAvcHVsc2UtcHduZWQKcDEKdHAyClJwMwou"
+  },
+  {
+    "name": "dbos2_31_1_error_app",
+    "generator": "dbos==2.31.1 python 3.11.15 serialize_exception",
+    "serialization": "py_pickle",
+    "text": "gASVgwAAAAAAAACMDXNob3AucGF5bWVudHOUjAxQYXltZW50RXJyb3KUk5SMMENhcmQgZGVjbGluZWQgZm9yIG8tMWEyMzE1NTQ6IGluc3VmZmljaWVudCBmdW5kc5SFlFKUfZQojAhvcmRlcl9pZJSMCm8tMWEyMzE1NTSUjAlyZXRyeWFibGWUiXViLg=="
+  },
+  {
+    "name": "dbos2_31_1_error_builtin",
+    "generator": "dbos==2.31.1 python 3.11.15 serialize_exception",
+    "serialization": "py_pickle",
+    "text": "gASVSgAAAAAAAACMCGJ1aWx0aW5zlIwKVmFsdWVFcnJvcpSTlIwoVW5nw7xsdGlnZSBFaW5nYWJlOiBxdWFudGl0eSBtdXN0IGJlID4gMJSFlFKULg=="
+  },
+  {
+    "name": "dbos2_31_1_args_nested",
+    "generator": "dbos==2.31.1 python 3.11.15 serialize_args",
+    "serialization": "py_pickle",
+    "text": "gASVqwAAAAAAAAB9lCiMBGFyZ3OUfZSMBW9yZGVylH2UKIwCaWSUjANvLTGUjAVpdGVtc5RdlCh9lCiMA3NrdZSMA0EtMZSMA3F0eZRLAnV9lChoCowDQi03lGgMSwF1ZYwEbm90ZZSMLs6gzrHPgc6szrTOv8+DzrcgzrzOtc+Ezqwgz4TOuc+CIDUgzrwuzrwuIPCfmICUdXOFlIwGa3dhcmdzlH2UjAdkcnlfcnVulIhzdS4="
+  },
+  {
+    "name": "dbos2_31_1_output_text",
+    "generator": "dbos==2.31.1 python 3.11.15 serialize_value",
+    "serialization": "py_pickle",
+    "text": "gASVQgAAAAAAAACMPkhlcmUgaXMgdGhlIHN1bW1hcnkgeW91IGFza2VkIGZvci4KClRoZSBvcmRlciBzaGlwcGVkIG9uIHRpbWUulC4="
+  }
+]

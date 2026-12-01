@@ -1,0 +1,140 @@
+[
+  {
+    "name": "ts_sj_nested",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":{\"user\":{\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"],\"address\":{\"city\":\"Athens\",\"geo\":{\"lat\":37.98,\"lng\":23.72}}},\"ok\":true,\"n\":null},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_date",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":{\"at\":\"2026-01-02T03:04:05.678Z\",\"list\":[\"2026-01-02T03:04:05.678Z\"]},\"meta\":{\"values\":{\"at\":[\"Date\"],\"list.0\":[\"Date\"]},\"referentialEqualities\":{\"at\":[\"list.0\"]}},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_bigint",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":{\"big\":\"12345678901234567890\"},\"meta\":{\"values\":{\"big\":[\"bigint\"]}},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_map",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":[[\"a\",1],[\"b\",{\"c\":2}]],\"meta\":{\"values\":[\"map\"]},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_map_nonstring_keys",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":[[1,\"one\"],[{\"k\":1},\"obj\"]],\"meta\":{\"values\":[\"map\"]},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_set",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":[1,\"two\",3],\"meta\":{\"values\":[\"set\"]},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_error_value",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":{\"err\":{\"name\":\"Error\",\"message\":\"outer failure\"}},\"meta\":{\"values\":{\"err\":[\"Error\"]}},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_long_string",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":\"Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolo\",\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_undefined",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":null,\"meta\":{\"values\":[\"undefined\"]},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_undefined_field",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":{\"a\":null,\"b\":1},\"meta\":{\"values\":{\"a\":[\"undefined\"]}},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_regexp",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":{\"re\":\"/ab+c/gi\"},\"meta\":{\"values\":{\"re\":[\"regexp\"]}},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_buffer",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":{\"buf\":[104,101,108,108,111]},\"meta\":{\"values\":{\"buf\":[[\"custom\",\"Buffer\"]]}},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_proto_key",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":{\"safe\":1},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_args",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":[{\"orderId\":\"o-1\",\"at\":\"2026-01-02T03:04:05.678Z\"},\"42\"],\"meta\":{\"values\":{\"1\":[\"bigint\"],\"0.at\":[\"Date\"]}},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_custom_recipe",
+    "generator": "dbos-sdk@5.7.0 serializeValue(native)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":{\"price\":{\"cents\":1999,\"ccy\":\"EUR\"},\"when\":\"2026-01-02T03:04:05.678Z\"},\"meta\":{\"values\":{\"price\":[[\"custom\",\"Money\"]],\"when\":[\"Date\"]}},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_error",
+    "generator": "dbos-sdk@5.7.0 serializeResErrorWithSerializer(js_superjson)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":{\"name\":\"Error\",\"message\":\"payment declined\",\"stack\":\"Error: payment declined\\n    at main (/app/gen-ts.cjs:37:14)\\n    at Object.<anonymous> (/app/gen-ts.cjs:61:1)\",\"cause\":{\"name\":\"RangeError\",\"message\":\"amount too large\",\"stack\":\"RangeError: amount too large\\n    at main (/app/gen-ts.cjs:37:53)\\n    at Object.<anonymous> (/app/gen-ts.cjs:61:1)\"}},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_sj_aggregate_error",
+    "generator": "dbos-sdk@5.7.0 serializeResErrorWithSerializer(js_superjson)",
+    "serialization": "js_superjson",
+    "text": "{\"json\":{\"name\":\"AggregateError\",\"message\":\"many failed\",\"stack\":\"AggregateError: many failed\\n    at main (/app/gen-ts.cjs:39:15)\",\"errors\":[{\"name\":\"Error\",\"message\":\"first\",\"stack\":\"Error: first\\n    at main (/app/gen-ts.cjs:39:35)\"},{\"name\":\"TypeError\",\"message\":\"second\",\"stack\":\"TypeError: second\\n    at main (/app/gen-ts.cjs:39:55)\"}]},\"__dbos_serializer\":\"superjson\"}"
+  },
+  {
+    "name": "ts_portable_error",
+    "generator": "dbos-sdk@5.7.0 serializeResErrorWithSerializer(portable_json)",
+    "serialization": "portable_json",
+    "text": "{\"name\":\"ValidationError\",\"message\":\"bad input\",\"code\":400,\"data\":{\"field\":\"email\"}}"
+  },
+  {
+    "name": "ts_portable_value",
+    "generator": "dbos-sdk@5.7.0 serializeValue(portable)",
+    "serialization": "portable_json",
+    "text": "{\"at\":\"2026-01-02T03:04:05.678Z\",\"big\":\"5\",\"m\":{\"k\":\"v\"},\"s\":[1,2]}"
+  },
+  {
+    "name": "ts_portable_args",
+    "generator": "dbos-sdk@5.7.0 serializeArgs(portable)",
+    "serialization": "portable_json",
+    "text": "{\"positionalArgs\":[\"hello\",3]}"
+  },
+  {
+    "name": "ts_legacy_value",
+    "generator": "dbos-sdk@3.3.10 DBOSJSON.stringify (DBOSReplacer)",
+    "serialization": null,
+    "text": "{\"at\":{\"dbos_type\":\"dbos_Date\",\"dbos_data\":\"2026-01-02T03:04:05.678Z\"},\"big\":{\"dbos_type\":\"dbos_BigInt\",\"dbos_data\":\"98765432109876543210\"},\"buf\":{\"type\":\"Buffer\",\"data\":[1,2,3]},\"nested\":{\"list\":[1,\"x\",null]}}"
+  },
+  {
+    "name": "ts_legacy_args",
+    "generator": "dbos-sdk@3.3.10 DBOSJSON.stringify (DBOSReplacer)",
+    "serialization": null,
+    "text": "[\"plain\",1,{\"when\":{\"dbos_type\":\"dbos_Date\",\"dbos_data\":\"2026-01-02T03:04:05.678Z\"}}]"
+  },
+  {
+    "name": "ts_legacy_error",
+    "generator": "dbos-sdk@3.3.10 DBOSJSON.stringify (DBOSReplacer)",
+    "serialization": null,
+    "text": "{\"name\":\"TypeError\",\"message\":\"legacy boom\",\"stack\":\"TypeError: legacy boom\\n    at main (/app/gen-ts.cjs:52:42)\"}"
+  }
+]

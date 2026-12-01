@@ -1,0 +1,30 @@
+# Demo stack config, mounted read-only at /etc/pulse/config.yaml by compose.yaml (profile "app").
+# Each demo app runs a different pinned DBOS version: storefront = TS 5.7, billing = TS 4.27,
+# support-agent = Py 3.7.0, data-pipeline = Py 2.31.1 (version matrix in test/integration/env.ts).
+server:
+  host: 0.0.0.0
+  port: 3000
+  # Demo stack: actions on, so cancel/resume/fork can be tried. Off by default in real deployments.
+  actions: true
+
+apps:
+  - id: storefront
+    name: Storefront API
+    database: postgres://pulse_ro:pulse_ro@postgres:5432/demo_ts5
+    actionsDatabase: postgres://pulse_actions:pulse_actions@postgres:5432/demo_ts5
+    language: ts
+  - id: billing
+    name: Billing Service
+    database: postgres://pulse_ro:pulse_ro@postgres:5432/demo_ts4
+    actionsDatabase: postgres://pulse_actions:pulse_actions@postgres:5432/demo_ts4
+    language: ts
+  - id: support-agent
+    name: Support Agent
+    database: postgres://pulse_ro:pulse_ro@postgres:5432/demo_py3
+    actionsDatabase: postgres://pulse_actions:pulse_actions@postgres:5432/demo_py3
+    language: py
+  - id: data-pipeline
+    name: Data Pipeline
+    database: postgres://pulse_ro:pulse_ro@postgres:5432/demo_py2
+    actionsDatabase: postgres://pulse_actions:pulse_actions@postgres:5432/demo_py2
+    language: py

@@ -1,0 +1,55 @@
+{
+  "name": "pulse",
+  "version": "0.1.0",
+  "description": "Pulse — see the heartbeat of your DBOS workflows. A self-hosted dashboard for DBOS Transact applications.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "pulse": "dist/server.js"
+  },
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "predev": "node scripts/vendor.mjs",
+    "dev": "PULSE_DEV=1 tsx watch src/server.ts",
+    "predev:fake": "node scripts/vendor.mjs",
+    "dev:fake": "PULSE_DEV=1 PULSE_FAKE=1 ACTIONS_ENABLED=true PORT=3100 tsx watch src/server.ts",
+    "prebuild": "node scripts/vendor.mjs",
+    "build": "tsc -p tsconfig.build.json",
+    "postbuild": "node scripts/vendor.mjs --dist",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "pretest": "node scripts/vendor.mjs",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "hash-password": "node scripts/hash-password.mjs"
+  },
+  "dependencies": {
+    "@dbos-inc/dbos-sdk": "5.7.0",
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23",
+    "htmx.org": "2.0.11",
+    "openid-client": "6.9.1",
+    "postgres": "^4.2.0",
+    "superjson": "^2.2.7",
+    "yaml": "2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

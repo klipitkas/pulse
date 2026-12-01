@@ -1,0 +1,18 @@
+# Only package*.json, tsconfig*.json, scripts/ and src/ are needed by the Pulse image.
+**/node_modules
+dist
+.git
+.github
+.env
+.env.*
+*.log
+coverage
+demo
+docker
+docs
+test
+compose.yaml
+Dockerfile
+.dockerignore
+**/.venv
+**/__pycache__

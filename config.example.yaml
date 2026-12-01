@@ -1,0 +1,67 @@
+# Pulse configuration. Copy to config.yaml (git-ignored) and edit.
+#
+# Pulse reads the first of: $PULSE_CONFIG, ./config.yaml, /etc/pulse/config.yaml. Without a file it
+# runs from env vars alone. Env vars (HOST, PORT, AUTH_MODE, …; README "Configuration") override the
+# file's settings. Keep secrets out of the file: ${VAR} is replaced from the environment, ${VAR:-default}
+# falls back to a default, and a missing ${VAR} stops startup naming the setting. Unknown keys are errors.
+# Quote values that use ${…} inside { } or [ ] (flow style).
+
+server:
+  host: 127.0.0.1           # HOST; use 0.0.0.0 in a container
+  port: 3000                # PORT
+  actions: false            # ACTIONS_ENABLED: cancel / resume / fork
+  queryTimeoutMs: 10000     # QUERY_TIMEOUT_MS: statement_timeout for reads
+  pollIntervalS: 5          # POLL_INTERVAL_S: fallback polling when the live stream is blocked
+
+apps:
+  - id: shop                # URL slug: lowercase letters, digits, dashes
+    name: Shop API          # display name
+    database: ${SHOP_DB_RO}               # the DBOS system database, with a read-only role
+    actionsDatabase: ${SHOP_DB_ACTIONS}   # role for actions (default: database)
+    # auditDatabase: ${PULSE_AUDIT_DB}    # where pulse.audit_log lives (default: the actions connection)
+    # schema: dbos                        # DBOS system schema
+    # applicationName: shop               # several apps on one system DB: only this app's rows
+    # adminUrl: http://shop:3001          # DBOS admin server, for health
+    language: ts                          # ts | py | go | java: helps decode older payloads
+
+auth:
+  mode: oidc                # none | password | proxy | oidc
+  database: ${PULSE_DATABASE_URL}   # Pulse's own database (users, sessions, grants); required for oidc
+  publicUrl: https://pulse.example.com   # oidc: where users reach Pulse (callback base)
+  admins: [keycloak:alice, octocat]      # bootstrap admins: provider:username, emails or GitHub logins
+  passwordLogin: false      # oidc: also offer the password form (break-glass; needs password.hash)
+  cookieSecure: auto        # auto | true | false
+  sessionSecret: ${SESSION_SECRET}       # ≥32 chars; required for password mode
+
+  password:                 # password mode, or oidc break-glass
+    user: admin
+    hash: ${ADMIN_PASSWORD_HASH}         # npm run hash-password
+
+  proxy:                    # proxy mode
+    header: X-Forwarded-User
+    # emailHeader: X-Forwarded-Email
+    # groupsHeader: X-Forwarded-Groups
+    trustedProxies: [10.0.0.0/8]         # required for proxy mode; in other modes, trust their X-Forwarded-For
+
+  providers:                # oidc mode; options in docs/AUTH.md
+    - id: keycloak
+      type: oidc
+      name: Keycloak
+      issuer: https://kc.example.com/realms/main
+      clientId: pulse
+      clientSecret: ${KC_SECRET}
+      groupsClaim: groups
+      # scopes: [openid, profile, email]
+      # allowedDomains: [example.com]
+      # allowedGroups: [ops]
+      # trustEmail: false
+      # allowHttp: false
+    - id: github
+      type: github
+      name: GitHub
+      clientId: Iv1.0123456789abcdef
+      clientSecret: ${GH_SECRET}
+      allowedOrgs: [acme]
+      # teamsAsGroups: true
+      # webUrl: https://github.com
+      # apiUrl: https://api.github.com

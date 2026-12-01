@@ -1,0 +1,118 @@
+# Local development stack for Pulse.
+#
+#   docker compose up -d --build              Postgres + four demo apps (two DBOS versions per language)
+#   docker compose --profile app up -d --build   ... plus Pulse itself on http://127.0.0.1:3000
+#   docker compose --profile auth up -d keycloak  a dev Keycloak on http://127.0.0.1:8180 for AUTH_MODE=oidc
+#                                                 (realm "pulse", users alice/bob/carol; docs/AUTH.md)
+#
+# Contract with the integration tests: test/integration/env.ts.
+name: pulse
+
+x-demo-app: &demo-app
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+  environment: &demo-env
+    RETENTION_HOURS: "6"
+  logging:
+    driver: local
+    options: { max-size: 5m, max-file: "2" }
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./docker/postgres/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # The init script runs against a temporary server first; check one of its databases so we
+      # only report healthy once init has finished and the real server is up.
+      test: ["CMD-SHELL", "pg_isready -U postgres -d demo_py3 -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  demo-ts4:
+    <<: *demo-app
+    build: { context: ./demo/ts, args: { DBOS_VERSION: "4.27.6" } }
+    image: pulse-demo-ts:4.27.6
+    environment:
+      <<: *demo-env
+      APP_NAME: demo-ts4
+      DBOS_SYSTEM_DATABASE_URL: postgres://dbos_app:dbos_app@postgres:5432/demo_ts4
+
+  demo-ts5:
+    <<: *demo-app
+    build: { context: ./demo/ts, args: { DBOS_VERSION: "5.7.0" } }
+    image: pulse-demo-ts:5.7.0
+    environment:
+      <<: *demo-env
+      APP_NAME: demo-ts5
+      DBOS_SYSTEM_DATABASE_URL: postgres://dbos_app:dbos_app@postgres:5432/demo_ts5
+
+  demo-py2:
+    <<: *demo-app
+    build: { context: ./demo/py, args: { DBOS_VERSION: "2.31.1" } }
+    image: pulse-demo-py:2.31.1
+    environment:
+      <<: *demo-env
+      APP_NAME: demo-py2
+      DBOS_SYSTEM_DATABASE_URL: postgresql://dbos_app:dbos_app@postgres:5432/demo_py2
+
+  demo-py3:
+    <<: *demo-app
+    build: { context: ./demo/py, args: { DBOS_VERSION: "3.7.0" } }
+    image: pulse-demo-py:3.7.0
+    environment:
+      <<: *demo-env
+      APP_NAME: demo-py3
+      DBOS_SYSTEM_DATABASE_URL: postgresql://dbos_app:dbos_app@postgres:5432/demo_py3
+
+  pulse:
+    profiles: [app]
+    build: .
+    image: pulse:dev
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:3000:3000"
+    # Config file: apps and server settings (found at /etc/pulse/config.yaml, no PULSE_CONFIG needed).
+    volumes:
+      - ./docker/config.demo.yaml:/etc/pulse/config.yaml:ro
+
+  # Dev-only identity provider for AUTH_MODE=oidc. Dev mode (H2 in the container, no TLS), throwaway admin
+  # and user passwords from docker/keycloak/pulse-realm.json. Never expose it. Issuer:
+  # http://127.0.0.1:8180/realms/pulse (the hostname is pinned so tokens match for the browser and Pulse).
+  keycloak:
+    profiles: [auth]
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm", "--http-port=8080", "--hostname=http://127.0.0.1:8180"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-dev-password
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./docker/keycloak/pulse-realm.json:/opt/keycloak/data/import/pulse-realm.json:ro
+    logging:
+      driver: local
+      options: { max-size: 5m, max-file: "2" }
+
+volumes:
+  pgdata:

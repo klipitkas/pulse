@@ -1,0 +1,68 @@
+[
+  {
+    "name": "py_pickle_dict",
+    "generator": "dbos==3.7.0 serialize_value(default)",
+    "serialization": "py_pickle",
+    "text": "gASVOwAAAAAAAAB9lCiMAWGUSwGMBHdoZW6UjAhkYXRldGltZZSMCGRhdGV0aW1llJOUQwoH6gECAwQFAAAAlIWUUpR1Lg=="
+  },
+  {
+    "name": "py_pickle_none",
+    "generator": "dbos==3.7.0 serialize_value(None)",
+    "serialization": "py_pickle",
+    "text": "gAROLg=="
+  },
+  {
+    "name": "py_pickle_int",
+    "generator": "dbos==3.7.0 serialize_value(7)",
+    "serialization": "py_pickle",
+    "text": "gARLBy4="
+  },
+  {
+    "name": "py_pickle_object",
+    "generator": "dbos==3.7.0 serialize_value(user class)",
+    "serialization": "py_pickle",
+    "text": "gASVUwAAAAAAAACMCF9fbWFpbl9flIwFT3JkZXKUk5QpgZR9lCiMAmlklIwDby0xlIwFdG90YWyUjAdkZWNpbWFslIwHRGVjaW1hbJSTlIwFMTkuOTmUhZRSlHViLg=="
+  },
+  {
+    "name": "py_pickle_args",
+    "generator": "dbos==3.7.0 serialize_args(default)",
+    "serialization": "py_pickle",
+    "text": "gASVJQAAAAAAAAB9lCiMBGFyZ3OUSwGMAXiUhpSMBmt3YXJnc5R9lIwBa5SIc3Uu"
+  },
+  {
+    "name": "py_pickle_error",
+    "generator": "dbos==3.7.0 serialize_exception(default)",
+    "serialization": "py_pickle",
+    "text": "gASVKQAAAAAAAACMCGJ1aWx0aW5zlIwKVmFsdWVFcnJvcpSTlIwHcHkgYm9vbZSFlFKULg=="
+  },
+  {
+    "name": "py_portable_value",
+    "generator": "dbos==3.7.0 serialize_value(portable)",
+    "serialization": "portable_json",
+    "text": "{\"a\":1,\"when\":\"2026-01-02T03:04:05.000Z\",\"price\":\"19.99\",\"tags\":[\"x\"],\"ñ\":\"ελληνικά\"}"
+  },
+  {
+    "name": "py_portable_args",
+    "generator": "dbos==3.7.0 serialize_args(portable)",
+    "serialization": "portable_json",
+    "text": "{\"namedArgs\":{\"k\":true},\"positionalArgs\":[1,\"x\"]}"
+  },
+  {
+    "name": "py_portable_error",
+    "generator": "dbos==3.7.0 serialize_exception(portable)",
+    "serialization": "portable_json",
+    "text": "{\"name\":\"CodedError\",\"message\":\"already exists\",\"code\":409,\"data\":{\"conflict\":\"order\"}}"
+  },
+  {
+    "name": "py_jsonpickle_args",
+    "generator": "jsonpickle==4.1.1 encode(unpicklable=True), as dbos<2.0",
+    "serialization": null,
+    "text": "{\"args\": {\"py/tuple\": [1, \"x\"]}, \"kwargs\": {\"when\": {\"py/object\": \"datetime.date\", \"__reduce__\": [{\"py/type\": \"datetime.date\"}, [\"B+oBAg==\"]]}}}"
+  },
+  {
+    "name": "py_jsonpickle_error",
+    "generator": "jsonpickle==4.1.1 encode(unpicklable=True), as dbos<2.0",
+    "serialization": null,
+    "text": "{\"py/reduce\": [{\"py/type\": \"builtins.ValueError\"}, {\"py/tuple\": [\"old boom\"]}, {}]}"
+  }
+]

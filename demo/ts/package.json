@@ -1,0 +1,7 @@
+{
+  "name": "pulse-demo-ts",
+  "private": true,
+  "type": "module",
+  "description": "Pulse demo app; the DBOS SDK version is chosen at image build time (build arg DBOS_VERSION).",
+  "scripts": { "start": "node app.ts" }
+}

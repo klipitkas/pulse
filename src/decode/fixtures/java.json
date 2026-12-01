@@ -1,0 +1,50 @@
+[
+  {
+    "name": "java_pojo",
+    "generator": "dbos-transact-java (json package) java_jackson serializer, Jackson 3.1.4",
+    "serialization": "java_jackson",
+    "text": "{\"@class\":\"dev.dbos.transact.json.GenFixtures$Person\",\"address\":{\"@class\":\"dev.dbos.transact.json.GenFixtures$Address\",\"city\":\"Seattle\",\"zip\":\"98101\"},\"age\":30,\"big\":[\"java.lang.Long\",1234567890123],\"extra\":{\"@class\":\"java.util.HashMap\",\"k\":1},\"joined\":[\"java.time.Instant\",\"2026-01-02T03:04:05Z\"],\"name\":\"Alice\",\"tags\":[\"java.util.ArrayList\",[\"a\",\"b\"]]}"
+  },
+  {
+    "name": "java_args",
+    "generator": "dbos-transact-java (json package) java_jackson serializer, Jackson 3.1.4",
+    "serialization": "java_jackson",
+    "text": "[\"[Ljava.lang.Object;\",[\"hello\",42,[\"java.lang.Long\",7],[\"java.util.ImmutableCollections$List12\",[1,2]]]]"
+  },
+  {
+    "name": "java_string",
+    "generator": "dbos-transact-java (json package) java_jackson serializer, Jackson 3.1.4",
+    "serialization": "java_jackson",
+    "text": "\"plain string\""
+  },
+  {
+    "name": "java_long",
+    "generator": "dbos-transact-java (json package) java_jackson serializer, Jackson 3.1.4",
+    "serialization": "java_jackson",
+    "text": "[\"java.lang.Long\",1234567890123]"
+  },
+  {
+    "name": "java_null",
+    "generator": "dbos-transact-java (json package) java_jackson serializer, Jackson 3.1.4",
+    "serialization": "java_jackson",
+    "text": "null"
+  },
+  {
+    "name": "java_error",
+    "generator": "dbos-transact-java (json package) java_jackson serializer, Jackson 3.1.4",
+    "serialization": "java_jackson",
+    "text": "{\"@class\":\"dev.dbos.transact.json.WireThrowable\",\"v\":1,\"type\":\"dev.dbos.transact.json.GenFixtures$OrderFailed\",\"message\":\"order o-1 failed\",\"causeType\":\"java.lang.IllegalStateException\",\"stackPreview\":[\"java.util.ImmutableCollections$ListN\",[\"com.example.Orders.place(Orders.java:42)\"]],\"suppressedCount\":0,\"base64bytes\":\"rO0ABXNyAC5kZXYuZGJvcy50cmFuc2FjdC5qc29uLkdlbkZpeHR1cmVzJE9yZGVyRmFpbGVkpmx3bL4w1qgCAAB4cgAaamF2YS5sYW5nLlJ1bnRpbWVFeGNlcHRpb26eXwZHCjSD5QIAAHhyABNqYXZhLmxhbmcuRXhjZXB0aW9u0P0fPho7HMQCAAB4cgATamF2YS5sYW5nLlRocm93YWJsZdXGNSc5d7jLAwAETAAFY2F1c2V0ABVMamF2YS9sYW5nL1Rocm93YWJsZTtMAA1kZXRhaWxNZXNzYWdldAASTGphdmEvbGFuZy9TdHJpbmc7WwAKc3RhY2tUcmFjZXQAHltMamF2YS9sYW5nL1N0YWNrVHJhY2VFbGVtZW50O0wAFHN1cHByZXNzZWRFeGNlcHRpb25zdAAQTGphdmEvdXRpbC9MaXN0O3hwc3IAH2phdmEubGFuZy5JbGxlZ2FsU3RhdGVFeGNlcHRpb27mV1XmmkbySAIAAHhxAH4AAXEAfgAKdAAPaW52ZW50b3J5IGVtcHR5dXIAHltMamF2YS5sYW5nLlN0YWNrVHJhY2VFbGVtZW50OwJGKjw8/SI5AgAAeHAAAAABc3IAG2phdmEubGFuZy5TdGFja1RyYWNlRWxlbWVudGEJxZomNt2FAgAIQgAGZm9ybWF0SQAKbGluZU51bWJlckwAD2NsYXNzTG9hZGVyTmFtZXEAfgAFTAAOZGVjbGFyaW5nQ2xhc3NxAH4ABUwACGZpbGVOYW1lcQB+AAVMAAptZXRob2ROYW1lcQB+AAVMAAptb2R1bGVOYW1lcQB+AAVMAA1tb2R1bGVWZXJzaW9ucQB+AAV4cAEAAAAedAADYXBwdAAiZGV2LmRib3MudHJhbnNhY3QuanNvbi5HZW5GaXh0dXJlc3QAEEdlbkZpeHR1cmVzLmphdmF0AARtYWlucHBzcgAfamF2YS51dGlsLkNvbGxlY3Rpb25zJEVtcHR5TGlzdHq4F7Q8p57eAgAAeHB4dAAQb3JkZXIgby0xIGZhaWxlZHVxAH4ADAAAAAFzcQB+AA4AAAAAKnB0ABJjb20uZXhhbXBsZS5PcmRlcnN0AAtPcmRlcnMuamF2YXQABXBsYWNlcHBxAH4AFXg=\",\"node\":null,\"extra\":{\"@class\":\"java.util.ImmutableCollections$MapN\"}}"
+  },
+  {
+    "name": "java_portable_value",
+    "generator": "dbos-transact-java (json package) portable_json serializer, Jackson 3.1.4",
+    "serialization": "portable_json",
+    "text": "{\"address\":{\"city\":\"Seattle\",\"zip\":\"98101\"},\"age\":30,\"big\":1234567890123,\"extra\":{\"k\":1},\"joined\":\"2026-01-02T03:04:05Z\",\"name\":\"Alice\",\"tags\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "java_portable_error",
+    "generator": "dbos-transact-java (json package) portable_json serializer, Jackson 3.1.4",
+    "serialization": "portable_json",
+    "text": "{\"name\":\"ValidationError\",\"message\":\"bad input\",\"code\":400,\"data\":{\"field\":\"email\"}}"
+  }
+]

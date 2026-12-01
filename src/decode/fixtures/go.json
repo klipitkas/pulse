@@ -1,0 +1,50 @@
+[
+  {
+    "name": "go_json_struct",
+    "generator": "stdlib reproduction of dbos-transact-golang dbos/serialization.go jsonSerializer.Encode",
+    "serialization": "DBOS_JSON",
+    "text": "eyJpZCI6Im8tMSIsInRvdGFsIjoxOS45OSwiaXRlbXMiOlsiYSIsImIiXSwicGxhY2VkIjoiMjAyNi0wMS0wMlQwMzowNDowNVoiLCJtZXRhIjp7ImsiOiJ2In19"
+  },
+  {
+    "name": "go_json_string",
+    "generator": "stdlib reproduction of dbos-transact-golang dbos/serialization.go jsonSerializer.Encode",
+    "serialization": "DBOS_JSON",
+    "text": "ImhlbGxvIGZyb20gZ28i"
+  },
+  {
+    "name": "go_json_nil",
+    "generator": "stdlib reproduction of dbos-transact-golang dbos/serialization.go jsonSerializer.Encode(nil)",
+    "serialization": "DBOS_JSON",
+    "text": "__DBOS_NIL"
+  },
+  {
+    "name": "go_portable_value",
+    "generator": "stdlib reproduction of dbos-transact-golang dbos/serialization.go portable Encode",
+    "serialization": "portable_json",
+    "text": "{\"id\":\"o-1\",\"total\":19.99,\"items\":[\"a\",\"b\"],\"placed\":\"2026-01-02T03:04:05Z\",\"meta\":{\"k\":\"v\"}}"
+  },
+  {
+    "name": "go_error_dbos_gob",
+    "generator": "stdlib reproduction of dbos-transact-golang dbos/serialization.go serializeWorkflowError(*Error, DBOS_JSON)",
+    "serialization": "DBOS_JSON",
+    "text": "/9MQAA8qZGJvcy5EQk9TRXJyb3J/AwEBBUVycm9yAf+AAAEMAQdNZXNzYWdlAQwAAQRDb2RlAQQAAQpXb3JrZmxvd0lEAQwAAQ1EZXN0aW5hdGlvbklEAQwAAQhTdGVwTmFtZQEMAAEJUXVldWVOYW1lAQwAAQ9EZWR1cGxpY2F0aW9uSUQBDAABBlN0ZXBJRAEEAAEMRXhwZWN0ZWROYW1lAQwAAQxSZWNvcmRlZE5hbWUBDAABCk1heFJldHJpZXMBBAABCUNhdXNlS2luZAEMAAAAE/+AEAEEYm9vbQEEAQVpbm5lcgA="
+  },
+  {
+    "name": "go_error_plain",
+    "generator": "stdlib reproduction of dbos-transact-golang dbos/serialization.go serializeWorkflowError(fmt.Errorf, DBOS_JSON)",
+    "serialization": "DBOS_JSON",
+    "text": "plain boom"
+  },
+  {
+    "name": "go_gob_value",
+    "generator": "stdlib reproduction of dbos-transact-golang dbos/serialization.go gobSerializer.Encode (dbos/serialization.go:139-152)",
+    "serialization": "DBOS_GOB",
+    "text": "HxAADm1hcFtzdHJpbmddaW50/4EEAQL/ggABDAEEAAAI/4IFAAEBYQI="
+  },
+  {
+    "name": "go_error_portable",
+    "generator": "stdlib reproduction of dbos-transact-golang dbos/serialization.go serializeWorkflowError(portable_json)",
+    "serialization": "portable_json",
+    "text": "{\"name\":\"Portable Error\",\"message\":\"portable boom\"}"
+  }
+]
