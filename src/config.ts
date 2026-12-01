@@ -30,8 +30,6 @@ const appSchema = z.object({
   schema: z.string().regex(/^[A-Za-z_][A-Za-z0-9_$]{0,62}$/).default('dbos'),
   /** Scope to one application on a shared system DB (rows with this application_name or NULL). */
   applicationName: z.string().optional(),
-  /** Optional DBOS admin server URL for health. */
-  adminUrl: z.url().optional(),
   /** Language hint for decoding rows whose serialization column is NULL. */
   language: z.enum(['ts', 'py', 'go', 'java']).optional(),
 });
@@ -146,8 +144,9 @@ const envSchema = z.object({
   PULSE_APP_NAME: z.string().optional(),
   /** Pulse's own database (schema pulse_app). Required for AUTH_MODE=oidc. */
   PULSE_DATABASE_URL: z.string().optional(),
-  /** Single-app shorthand: the app's system database. */
+  /** Single-app shorthand: the app's system database (also falls back to DBOS_SYSTEM_DATABASE_URL). */
   PULSE_APP_DATABASE_URL: z.string().optional(),
+  DBOS_SYSTEM_DATABASE_URL: z.string().optional(),
   PULSE_SCHEMA: z.string().optional(),
   PULSE_APPLICATION_NAME: z.string().optional(),
 });
@@ -237,12 +236,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, opts: { configP
     if (!parsed.success) throw new Error(issueText('apps', parsed.error.issues[0]));
     rawApps = parsed.data;
   } else if (e.PULSE_APPS) rawApps = z.array(z.unknown()).parse(JSON.parse(e.PULSE_APPS));
-  else if (e.PULSE_APP_DATABASE_URL) {
+  else if (e.PULSE_APP_DATABASE_URL || e.DBOS_SYSTEM_DATABASE_URL) {
     const name = e.PULSE_APP_NAME ?? 'default';
-    rawApps = [{ id: slug(name), name, databaseUrl: e.PULSE_APP_DATABASE_URL, schema: e.PULSE_SCHEMA, applicationName: e.PULSE_APPLICATION_NAME }];
+    const databaseUrl = e.PULSE_APP_DATABASE_URL || e.DBOS_SYSTEM_DATABASE_URL!;
+    rawApps = [{ id: slug(name), name, databaseUrl, schema: e.PULSE_SCHEMA, applicationName: e.PULSE_APPLICATION_NAME }];
   } else
     throw new Error(
-      'No apps configured: add `apps` to config.yaml, or set PULSE_APPS or PULSE_APP_DATABASE_URL' +
+      'No apps configured: add `apps` to config.yaml, or set PULSE_APPS, PULSE_APP_DATABASE_URL or DBOS_SYSTEM_DATABASE_URL' +
         (e.PULSE_DATABASE_URL ? ' (PULSE_DATABASE_URL is Pulse\'s own database now, not an app\'s)' : ''),
     );
 

@@ -120,6 +120,7 @@ describe('config file', () => {
     expect(findConfigFile({}, [missing, etc])).toBe(etc);
     expect(findConfigFile({}, [missing])).toBeUndefined();
     expect(loadConfig({ PULSE_APP_DATABASE_URL: 'postgres://x' }, { configPaths: [missing] }).configFile).toBeUndefined();
+    expect(loadConfig({ DBOS_SYSTEM_DATABASE_URL: 'postgres://dbos-sys' }, { configPaths: [missing] }).apps[0]!.databaseUrl).toBe('postgres://dbos-sys');
     expect(() => loadConfig({ PULSE_CONFIG: missing })).toThrow(/ENOENT/);
   });
 });

@@ -21,7 +21,6 @@ apps:
     # auditDatabase: ${PULSE_AUDIT_DB}    # where pulse.audit_log lives (default: the actions connection)
     # schema: dbos                        # DBOS system schema
     # applicationName: shop               # several apps on one system DB: only this app's rows
-    # adminUrl: http://shop:3001          # DBOS admin server, for health
     language: ts                          # ts | py | go | java: helps decode older payloads
 
 auth:

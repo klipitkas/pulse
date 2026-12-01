@@ -18,16 +18,21 @@ Pulse is a lightweight, self-hosted dashboard for [DBOS Transact](https://docs.d
 Run Pulse in one command against your DBOS **system database** (the PostgreSQL URL you pass to DBOS as `systemDatabaseUrl` / `system_database_url`):
 
 ```bash
-docker run --rm -p 127.0.0.1:3000:3000 -e HOST=0.0.0.0 \
-  -e PULSE_APP_NAME="My App" \
-  -e PULSE_APP_DATABASE_URL='postgres://user:pass@host.docker.internal:5432/my_dbos_sys_db' \
+docker run --rm -p 127.0.0.1:3000:3000 \
+  -e DBOS_SYSTEM_DATABASE_URL='postgres://user:pass@host.docker.internal:5432/my_dbos_sys_db' \
   ghcr.io/klipitkas/pulse:latest
+```
+
+Already have `DBOS_SYSTEM_DATABASE_URL` in your app's `.env`? Just pass `--env-file .env`:
+
+```bash
+docker run --rm -p 127.0.0.1:3000:3000 --env-file .env ghcr.io/klipitkas/pulse:latest
 ```
 
 Open **http://127.0.0.1:3000** (on Linux, add `--add-host=host.docker.internal:host-gateway`).
 
 - Want cancel / resume / fork enabled? Add `-e ACTIONS_ENABLED=true`.
-- Using a custom DBOS schema or shared system DB? Add `-e PULSE_SCHEMA=my_schema` or `-e PULSE_APPLICATION_NAME=my_app`.
+- Custom app name, schema, or shared system DB? Add `-e PULSE_APP_NAME="My App"`, `-e PULSE_SCHEMA=my_schema`, or `-e PULSE_APPLICATION_NAME=my_app`.
 
 ### Try the Demo
 
@@ -100,7 +105,6 @@ services:
     volumes:
       - ./config.yaml:/etc/pulse/config.yaml:ro
     environment:
-      HOST: 0.0.0.0
       ORDERS_RO_URL: ${ORDERS_RO_URL}
 ```
 
