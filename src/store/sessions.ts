@@ -29,8 +29,8 @@ export interface ResolvedSession {
 }
 
 export interface SessionStore {
-  /** A new session; returns the cookie token. */
-  create(userId: string, meta: SessionMeta, now: Date): Promise<string>;
+  /** A new session; returns the cookie token, or null if the user is missing or disabled. */
+  create(userId: string, meta: SessionMeta, now: Date): Promise<string | null>;
   /** The live session for a cookie token (and slides it), or null: unknown, expired, or the user is disabled. */
   resolve(token: string, now: Date): Promise<ResolvedSession | null>;
   revoke(token: string): Promise<void>;
@@ -59,11 +59,18 @@ export function pgSessionStore(sql: Sql, policy: SessionPolicy = DEFAULT_POLICY)
   return {
     async create(userId, meta, now) {
       const token = newSessionToken();
-      await sql`
-        INSERT INTO pulse_app.sessions (id, user_id, provider, created_at, last_seen_at, expires_at, ip, user_agent)
-        VALUES (${sessionId(token)}, ${userId}, ${meta.provider ?? null}, ${now}, ${now}, ${expiryOf(now, now, policy)},
-                ${clip(meta.ip, 64)}, ${clip(meta.userAgent, 400)})`;
-      return token;
+      return sql.begin(async (tx) => {
+        // Lock the user row FOR SHARE so a concurrent setDisabled(true) or revokeSessions()
+        // serializes with session creation and cannot leave a live session for a disabled/revoked user.
+        const [u] = await tx<{ disabled: boolean }[]>`
+          SELECT disabled FROM pulse_app.users WHERE id = ${userId} FOR SHARE`;
+        if (!u || u.disabled) return null;
+        await tx`
+          INSERT INTO pulse_app.sessions (id, user_id, provider, created_at, last_seen_at, expires_at, ip, user_agent)
+          VALUES (${sessionId(token)}, ${userId}, ${meta.provider ?? null}, ${now}, ${now}, ${expiryOf(now, now, policy)},
+                  ${clip(meta.ip, 64)}, ${clip(meta.userAgent, 400)})`;
+        return token;
+      });
     },
 
     async resolve(token, now) {

@@ -72,7 +72,7 @@ function storeSuite(name: string, make: () => Promise<{ store: PulseStore; sql?:
 
     it('sessions: create, slide on activity, idle and absolute expiry, revoke', async () => {
       const u = await store.users.upsertLogin(profile({ subject: 'sub-s' }), { makeAdmin: false, now: T0 });
-      const token = await store.sessions.create(u.id, { provider: 'keycloak', ip: '127.0.0.1', userAgent: 'test' }, T0);
+      const token = (await store.sessions.create(u.id, { provider: 'keycloak', ip: '127.0.0.1', userAgent: 'test' }, T0))!;
       expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
 
       const r1 = await store.sessions.resolve(token, at(1000));
@@ -86,11 +86,11 @@ function storeSuite(name: string, make: () => Promise<{ store: PulseStore; sql?:
       expect(await store.sessions.resolve(token, at(23 * H + 1))).toBeNull();
 
       // Absolute limit: active every 11 h, still out at 7 days.
-      const t2 = await store.sessions.create(u.id, {}, T0);
+      const t2 = (await store.sessions.create(u.id, {}, T0))!;
       for (let h = 11; h < 7 * 24; h += 11) expect(await store.sessions.resolve(t2, at(h * H))).not.toBeNull();
       expect(await store.sessions.resolve(t2, at(7 * 24 * H))).toBeNull();
 
-      const t3 = await store.sessions.create(u.id, {}, T0);
+      const t3 = (await store.sessions.create(u.id, {}, T0))!;
       await store.sessions.revoke(t3);
       expect(await store.sessions.resolve(t3, at(1000))).toBeNull();
 
@@ -98,15 +98,17 @@ function storeSuite(name: string, make: () => Promise<{ store: PulseStore; sql?:
       expect(await store.sessions.resolve('A'.repeat(43), T0)).toBeNull();
     });
 
-    it('a disabled user is signed out at once; revokeUser ends every session; prune drops expired rows', async () => {
+    it('a disabled user is signed out at once and cannot create new sessions; revokeUser ends every session; prune drops expired rows', async () => {
       const u = await store.users.upsertLogin(profile({ subject: 'sub-d' }), { makeAdmin: false, now: T0 });
-      const t1 = await store.sessions.create(u.id, {}, T0);
-      const t2 = await store.sessions.create(u.id, {}, T0);
+      const t1 = (await store.sessions.create(u.id, {}, T0))!;
+      const t2 = (await store.sessions.create(u.id, {}, T0))!;
       expect(await store.sessions.resolve(t1, at(1000))).not.toBeNull();
 
       if (sql) await sql`UPDATE pulse_app.users SET disabled = true WHERE id = ${u.id}`;
       else (store as ReturnType<typeof memoryStore>).usersById.get(u.id)!.disabled = true;
       expect(await store.sessions.resolve(t1, at(2000))).toBeNull();
+      // Disabled users cannot have new sessions created (prevents login-vs-disable race).
+      expect(await store.sessions.create(u.id, {}, T0)).toBeNull();
       // Re-login returns the user as disabled without mutating stored profile/admin state.
       const re = await store.users.upsertLogin(profile({ subject: 'sub-d', displayName: 'Changed', email: 'new@example.com' }), { makeAdmin: true, now: at(5000) });
       expect(re).toMatchObject({ disabled: true, displayName: 'Alice', isAdmin: false });
@@ -114,7 +116,10 @@ function storeSuite(name: string, make: () => Promise<{ store: PulseStore; sql?:
       expect(await store.sessions.revokeUser(u.id)).toBe(2);
       expect(await store.sessions.resolve(t2, at(3000))).toBeNull();
 
-      const old = await store.sessions.create(u.id, {}, T0);
+      // Re-enable to verify prune drops expired rows.
+      if (sql) await sql`UPDATE pulse_app.users SET disabled = false WHERE id = ${u.id}`;
+      else (store as ReturnType<typeof memoryStore>).usersById.get(u.id)!.disabled = false;
+      const old = (await store.sessions.create(u.id, {}, T0))!;
       expect(await store.sessions.prune(at(13 * H))).toBeGreaterThanOrEqual(1);
       expect(await store.sessions.resolve(old, at(1000))).toBeNull();
     });
@@ -161,7 +166,7 @@ describe.skipIf(!pgUp)('postgres store (pulse_app_test)', () => {
   it('stores only the hash of the session token', async () => {
     const store = pgStore(sql);
     const u = await store.users.upsertLogin(profile({ subject: 'sub-h' }), { makeAdmin: false, now: T0 });
-    const token = await store.sessions.create(u.id, {}, T0);
+    const token = (await store.sessions.create(u.id, {}, T0))!;
     const rows = await sql<{ id: string }[]>`SELECT id FROM pulse_app.sessions WHERE user_id = ${u.id}`;
     expect(rows.map((r) => r.id)).toEqual([sessionId(token)]);
     expect(rows[0]!.id).not.toBe(token);

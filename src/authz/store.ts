@@ -39,6 +39,8 @@ export interface AuditRow {
   target: Record<string, unknown>;
 }
 
+export type AdminMutationResult = 'ok' | 'last-admin' | 'not-admin';
+
 export interface AuthzStore {
   // ---- authz reads (cached by createAuthz)
   allGrants(): Promise<Grant[]>;
@@ -47,9 +49,10 @@ export interface AuthzStore {
   // ---- admin: users
   listUsers(): Promise<AdminUser[]>;
   getUser(id: string): Promise<AdminUser | null>;
-  setAdmin(id: string, isAdmin: boolean): Promise<void>;
-  /** Disabling also deletes the user's sessions. */
-  setDisabled(id: string, disabled: boolean): Promise<void>;
+  /** Sets the admin flag. When `actorId` is passed, atomically checks that the actor is an active admin and that at least one active admin remains. */
+  setAdmin(id: string, isAdmin: boolean, actorId?: string | null): Promise<AdminMutationResult>;
+  /** Disabling also deletes the user's sessions. When `actorId` is passed, atomically checks that the actor is an active admin and that at least one active admin remains. */
+  setDisabled(id: string, disabled: boolean, actorId?: string | null): Promise<AdminMutationResult>;
   /** Deletes every session of the user; returns how many. */
   revokeSessions(id: string): Promise<number>;
   /** Every "provider:group" seen at a login. */

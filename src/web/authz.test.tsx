@@ -415,6 +415,37 @@ describe('admin routes', () => {
     expect(s.store.auditRows).toHaveLength(0);
   });
 
+  it('cannot remove or disable the last active admin even under concurrent requests', async () => {
+    const s = setup();
+    // Promote bob so alice and bob are both active admins.
+    await s.store.setAdmin('u-bob', true);
+    const tokAlice = await csrf(s.get, 'alice', '/admin/users/u-bob/remove-admin');
+    const tokBob = await csrf(s.get, 'bob', '/admin/users/u-alice/remove-admin');
+    // Both concurrently try to demote each other.
+    const [rAlice, rBob] = await Promise.all([
+      post(s, 'alice', '/admin/users/u-bob/remove-admin', {}, tokAlice, hx()),
+      post(s, 'bob', '/admin/users/u-alice/remove-admin', {}, tokBob, hx()),
+    ]);
+    const activeAdmins = [...s.store.users.values()].filter((u) => u.isAdmin && !u.disabled);
+    expect(activeAdmins).toHaveLength(1);
+    expect([rAlice.status, rBob.status].sort()).toEqual([200, 404]);
+  });
+
+  it('invalidates authz cache immediately after DB mutation even if audit logging fails', async () => {
+    const s = setup();
+    const tok = await csrf(s.get, 'alice', '/admin/users/u-bob/disable');
+    expect((await s.get('bob', '/apps/storefront/overview')).status).toBe(200);
+    const origAudit = s.store.audit.bind(s.store);
+    s.store.audit = async () => {
+      throw new Error('audit db error');
+    };
+    const res = await post(s, 'alice', '/admin/users/u-bob/disable', {}, tok, hx());
+    expect(res.status).toBe(500);
+    s.store.audit = origAudit;
+    // Cache was already invalidated before audit() threw, so bob is locked out immediately.
+    expect((await s.get('bob', '/apps/storefront/overview')).status).toBe(404);
+  });
+
   it('the grant dialog offers users, groups seen at login and Everyone', async () => {
     const s = setup();
     const html = await (await s.get('alice', '/admin/access/grants/new?app=billing', hx('dialog-root'))).text();

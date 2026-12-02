@@ -1,6 +1,6 @@
 // In-memory AuthzStore for tests and the fake-data dev server (PULSE_FAKE=1).
 import { randomUUID } from 'node:crypto';
-import type { AdminUser, AuditAction, AuditRow, AuthzStore } from './store.js';
+import type { AdminMutationResult, AdminUser, AuditAction, AuditRow, AuthzStore } from './store.js';
 import type { Grant, GrantInput } from './types.js';
 
 export interface MemoryUser extends Omit<AdminUser, 'sessions' | 'identities' | 'groups'> {
@@ -46,15 +46,39 @@ export class MemoryAuthzStore implements AuthzStore {
     const u = this.users.get(id);
     return u ? { ...u } : null;
   }
-  async setAdmin(id: string, isAdmin: boolean) {
+  private guardAdminMutation(targetId: string, removesActiveAdmin: boolean, actorId: string | null): AdminMutationResult {
+    if (actorId !== null) {
+      const actor = this.users.get(actorId);
+      if (!actor || !actor.isAdmin || actor.disabled) return 'not-admin';
+    }
+    if (removesActiveAdmin) {
+      const target = this.users.get(targetId);
+      if (target && target.isAdmin && !target.disabled) {
+        const others = [...this.users.values()].filter((u) => u.id !== targetId && u.isAdmin && !u.disabled).length;
+        if (others === 0) return 'last-admin';
+      }
+    }
+    return 'ok';
+  }
+  async setAdmin(id: string, isAdmin: boolean, actorId?: string | null): Promise<AdminMutationResult> {
+    if (actorId !== undefined) {
+      const check = this.guardAdminMutation(id, !isAdmin, actorId);
+      if (check !== 'ok') return check;
+    }
     const u = this.users.get(id);
     if (u) u.isAdmin = isAdmin;
+    return 'ok';
   }
-  async setDisabled(id: string, disabled: boolean) {
+  async setDisabled(id: string, disabled: boolean, actorId?: string | null): Promise<AdminMutationResult> {
+    if (actorId !== undefined) {
+      const check = this.guardAdminMutation(id, disabled, actorId);
+      if (check !== 'ok') return check;
+    }
     const u = this.users.get(id);
-    if (!u) return;
+    if (!u) return 'ok';
     u.disabled = disabled;
     if (disabled) u.sessions = 0;
+    return 'ok';
   }
   async revokeSessions(id: string) {
     const u = this.users.get(id);

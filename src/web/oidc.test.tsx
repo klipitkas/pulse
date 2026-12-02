@@ -231,6 +231,34 @@ describe('AUTH_MODE=oidc: the code flow', () => {
     expect(s.store.sessionRows.size).toBe(1);
   });
 
+  it('prefetch on callback does not consume the login state; concurrent duplicate callbacks both receive the session cookie', async () => {
+    const s = setup();
+    const jar = new Jar();
+    const { idpUrl } = await startLogin(s, jar, 'keycloak', '/apps/x/overview');
+    const cb = s.idp.authorize(idpUrl, alice);
+
+    // Speculative browser prefetch must be rejected without consuming pulse_login.
+    const pre = await req(s, jar, cb.href, { headers: { 'Sec-Purpose': 'prefetch' } });
+    expect(pre.status).toBe(400);
+    expect(s.store.sessionRows.size).toBe(0);
+
+    // Two concurrent callbacks for the same (tx.id, state): both redirect to next and both carry Set-Cookie.
+    const cookieHeader = jar.header;
+    const [r1, r2] = await Promise.all([
+      s.app.request(cb.href, { headers: { Cookie: cookieHeader } }),
+      s.app.request(cb.href, { headers: { Cookie: cookieHeader } }),
+    ]);
+    expect(r1.status).toBe(303);
+    expect(r2.status).toBe(303);
+    expect(r1.headers.get('location')).toBe('/apps/x/overview');
+    expect(r2.headers.get('location')).toBe('/apps/x/overview');
+    const c1 = r1.headers.getSetCookie().find((c) => c.startsWith(`${SESSION_COOKIE}=`));
+    const c2 = r2.headers.getSetCookie().find((c) => c.startsWith(`${SESSION_COOKIE}=`));
+    expect(c1).toBeTruthy();
+    expect(c2).toBe(c1);
+    expect(s.store.sessionRows.size).toBe(1);
+  });
+
   it('the start needs CSRF; unknown providers are 404', async () => {
     const s = setup();
     const jar = new Jar();

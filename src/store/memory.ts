@@ -50,6 +50,8 @@ export function memoryStore(policy: SessionPolicy = DEFAULT_POLICY): PulseStore 
 
   const sessions: SessionStore = {
     async create(userId, meta, now) {
+      const u = usersById.get(userId);
+      if (!u || u.disabled) return null;
       const token = newSessionToken();
       sessionRows.set(sessionId(token), { userId, provider: meta.provider ?? null, created: now, seen: now, expires: expiryOf(now, now, policy) });
       return token;

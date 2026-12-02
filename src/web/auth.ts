@@ -223,11 +223,17 @@ interface SignInAs {
   provider: string;
 }
 
+interface SessionCookie {
+  value: string;
+  expires: Date;
+}
+
 /** Where sign-ins are kept: server-side rows (with the Pulse DB) or the signed cookie (password mode without it). */
 interface SessionBackend {
   readonly server: boolean;
   resolve(c: Context<AuthEnv>): Promise<Principal | null>;
-  signIn(c: Context<AuthEnv>, who: SignInAs): Promise<void>;
+  /** Creates a session and attaches its cookie, or returns null if the user was disabled concurrently. */
+  signIn(c: Context<AuthEnv>, who: SignInAs): Promise<SessionCookie | null>;
   signOut(c: Context<AuthEnv>): Promise<void>;
 }
 
@@ -237,9 +243,13 @@ const sessionCookieOpts = (c: Context<AuthEnv>, expires?: Date) =>
 function cookieSessions(secret: string, adminUser: string, policy: SessionPolicy, now: () => number): SessionBackend {
   const key = sessionKey(secret);
   const nowS = () => Math.floor(now() / 1000);
-  const set = (c: Context<AuthEnv>, s: Session) =>
+  const set = (c: Context<AuthEnv>, s: Session): SessionCookie => {
+    const value = signSession(s, key);
+    const expires = new Date((s.iat + policy.maxS) * 1000);
     // Browser-side lifetime matches the absolute limit; the signed `exp` is what counts.
-    setCookie(c, SESSION_COOKIE, signSession(s, key), sessionCookieOpts(c, new Date((s.iat + policy.maxS) * 1000)));
+    setCookie(c, SESSION_COOKIE, value, sessionCookieOpts(c, expires));
+    return { value, expires };
+  };
   return {
     server: false,
     async resolve(c) {
@@ -251,7 +261,7 @@ function cookieSessions(secret: string, adminUser: string, policy: SessionPolicy
       return { userId: null, name: s.u, isAdmin: true, groups: [], via: 'password' };
     },
     async signIn(c, who) {
-      set(c, newSession(who.name, nowS(), policy));
+      return set(c, newSession(who.name, nowS(), policy));
     },
     async signOut(c) {
       deleteCookie(c, SESSION_COOKIE, sessionCookieOpts(c));
@@ -282,7 +292,10 @@ function dbSessions(store: PulseStore, policy: SessionPolicy, now: () => number,
       if (old) await store.sessions.revoke(old);
       const at = now();
       const token = await store.sessions.create(who.userId!, { provider: who.provider, ip: ipOf(c), userAgent: c.req.header('User-Agent') }, new Date(at));
-      setCookie(c, SESSION_COOKIE, token, sessionCookieOpts(c, new Date(at + policy.maxS * 1000)));
+      if (!token) return null;
+      const expires = new Date(at + policy.maxS * 1000);
+      setCookie(c, SESSION_COOKIE, token, sessionCookieOpts(c, expires));
+      return { value: token, expires };
     },
     async signOut(c) {
       const token = getCookie(c, SESSION_COOKIE);
@@ -325,6 +338,8 @@ function interactiveProvider(auth: InteractiveAuth, opts: AuthOptions): AuthProv
   const redirectUri = (id: string) => `${publicUrl}/auth/${id}/callback`;
   const stateKey = loginStateKey(auth.mode === 'oidc' ? auth.sessionSecret : undefined);
   const used = new UsedTransactions(10_000, now);
+  type CallbackResult = { to: string; cookie?: SessionCookie };
+  const inflightCallbacks = new Map<string, Promise<CallbackResult>>();
   const oauthLimiter = new LoginLimiter({ max: 30, windowMs: 60_000, baseDelayMs: 0, maxDelayMs: 0 }, now);
   for (const p of providers) void p.warm?.();
 
@@ -354,8 +369,8 @@ function interactiveProvider(auth: InteractiveAuth, opts: AuthOptions): AuthProv
 
   const clearLoginState = (c: Context<AuthEnv>) => deleteCookie(c, LOGIN_STATE_COOKIE, { path: '/auth', secure: c.get('secureCookies'), httpOnly: true, sameSite: 'Lax' });
 
-  /** The callback, after the transaction checked out. Returns where to send the browser. */
-  const completeLogin = async (c: Context<AuthEnv>, provider: LoginProvider, tx: LoginTransaction): Promise<string> => {
+  /** The callback, after the transaction checked out. Returns where to send the browser and any new session cookie. */
+  const completeLogin = async (c: Context<AuthEnv>, provider: LoginProvider, tx: LoginTransaction): Promise<CallbackResult> => {
     const ip = ipOf(c);
     const external = new URL(`${redirectUri(provider.id)}${new URL(c.req.url).search}`);
     let profile;
@@ -364,11 +379,11 @@ function interactiveProvider(auth: InteractiveAuth, opts: AuthOptions): AuthProv
     } catch (err) {
       if (err instanceof LoginDenied) {
         console.warn(`[pulse] sign-in refused (${err.reason}) via ${provider.id} from ${ip}: ${logSafe(err.message)}`);
-        return loginError(err.reason, tx.next);
+        return { to: loginError(err.reason, tx.next) };
       }
-      if (err instanceof LoginCancelled) return loginError('cancelled', tx.next);
+      if (err instanceof LoginCancelled) return { to: loginError('cancelled', tx.next) };
       console.warn(`[pulse] sign-in via ${provider.id} failed from ${ip}: ${logSafe(err instanceof Error ? `${err.name}: ${err.message}` : String(err), 200)}`);
-      return loginError('provider', tx.next);
+      return { to: loginError('provider', tx.next) };
     }
     const makeAdmin = isBootstrapAdmin(admins, {
       provider: provider.id,
@@ -391,12 +406,16 @@ function interactiveProvider(auth: InteractiveAuth, opts: AuthOptions): AuthProv
     );
     if (user.disabled) {
       console.warn(`[pulse] sign-in refused (disabled user ${user.id}) via ${provider.id} from ${ip}`);
-      return loginError('disabled', tx.next);
+      return { to: loginError('disabled', tx.next) };
     }
-    await sessions.signIn(c, { userId: user.id, name: user.displayName, provider: provider.id });
+    const cookie = await sessions.signIn(c, { userId: user.id, name: user.displayName, provider: provider.id });
+    if (!cookie) {
+      console.warn(`[pulse] sign-in refused (disabled user ${user.id}) via ${provider.id} from ${ip}`);
+      return { to: loginError('disabled', tx.next) };
+    }
     rotateCsrf(c);
     console.info(`[pulse] sign-in ok for ${logSafe(profile.username ?? profile.subject)} (user ${user.id}${user.isAdmin ? ', admin' : ''}) via ${provider.id} from ${ip}`);
-    return tx.next;
+    return { to: tx.next, cookie };
   };
 
   return {
@@ -449,7 +468,11 @@ function interactiveProvider(auth: InteractiveAuth, opts: AuthOptions): AuthProv
             }
             userId = u.id;
           }
-          await sessions.signIn(c, { userId, name: password.user, provider: 'password' });
+          const cookie = await sessions.signIn(c, { userId, name: password.user, provider: 'password' });
+          if (!cookie) {
+            console.warn(`[pulse] login refused (disabled) for user ${logSafe(user)} from ${ip}`);
+            return renderLogin(c, 403, { next, user, error: LOGIN_ERRORS.disabled });
+          }
           rotateCsrf(c);
           console.info(`[pulse] login ok for user ${logSafe(user)} from ${ip}`);
           return c.redirect(next, 303);
@@ -512,6 +535,9 @@ function interactiveProvider(auth: InteractiveAuth, opts: AuthOptions): AuthProv
       app.get('/auth/:provider/callback', async (c) => {
         const provider = byId.get(c.req.param('provider'));
         if (!provider) return c.text('Unknown login provider', 404);
+        // Never consume the one-time login state on a speculative browser prefetch/prerender.
+        const purpose = `${c.req.header('Sec-Purpose') ?? ''} ${c.req.header('Purpose') ?? ''}`.toLowerCase();
+        if (purpose.includes('prefetch') || purpose.includes('prerender')) return c.text('Prefetch not allowed on callback', 400);
         const ip = ipOf(c);
         const locked = oauthLimiter.blockedFor(ip);
         if (locked > 0) {
@@ -520,13 +546,29 @@ function interactiveProvider(auth: InteractiveAuth, opts: AuthOptions): AuthProv
         }
         oauthLimiter.fail(ip);
         const tx = openLoginState(getCookie(c, LOGIN_STATE_COOKIE), stateKey, now());
-        clearLoginState(c); // one cookie, one try
         const state = c.req.query('state');
-        if (!tx || tx.provider !== provider.id || !state || !sameString(state, tx.state) || !used.use(tx.id, tx.iat)) {
+        const validTx = !!tx && tx.provider === provider.id && !!state && sameString(state, tx.state);
+        if (validTx) {
+          // A duplicate callback (double-click / browser race) while the first is still talking to the IdP:
+          // wait for the first one instead of flashing "That sign-in attempt expired", and attach the same
+          // session cookie in case the browser aborted the first navigation.
+          const pending = inflightCallbacks.get(tx.id);
+          if (pending) {
+            const res = await pending;
+            if (res.cookie) setCookie(c, SESSION_COOKIE, res.cookie.value, sessionCookieOpts(c, res.cookie.expires));
+            return c.redirect(res.to, 303);
+          }
+        }
+        clearLoginState(c); // one cookie, one try
+        if (!validTx || !used.use(tx.id, tx.iat)) {
+          // If the user is already signed in (e.g. a second callback after the first already succeeded), send them in.
+          if (await sessions.resolve(c)) return c.redirect(tx ? tx.next : '/', 303);
           console.warn(`[pulse] sign-in via ${provider.id} from ${ip}: missing, expired, replayed or mismatched login state`);
           return c.redirect(loginError('expired', tx ? tx.next : '/'), 303);
         }
-        return c.redirect(await completeLogin(c, provider, tx), 303);
+        const p = completeLogin(c, provider, tx).finally(() => inflightCallbacks.delete(tx.id));
+        inflightCallbacks.set(tx.id, p);
+        return c.redirect((await p).to, 303);
       });
     },
   };

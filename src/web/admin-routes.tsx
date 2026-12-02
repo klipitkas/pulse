@@ -4,7 +4,7 @@
 import type { Context, Env, Hono } from 'hono';
 import { explainAccess } from '../authz/explain.js';
 import '../authz/middleware.js';
-import type { AdminUser, AuditAction, AuthzStore } from '../authz/store.js';
+import type { AdminMutationResult, AdminUser, AuditAction, AuthzStore } from '../authz/store.js';
 import type { Authz, AuthzPrincipal, Grant, GrantInput, Role } from '../authz/types.js';
 import type { AppInfo } from '../registry.js';
 import type { ShellContext } from './components/index.js';
@@ -195,9 +195,17 @@ export function mountAdmin<E extends Env>(app: Hono<E>, deps: AdminDeps): void {
       return page(c, <UserOpPage ctx={ctx} u={u} op={op} error={blocked} />, 400);
     }
     let note = '';
-    if (op === 'make-admin' || op === 'remove-admin') await store.setAdmin(u.id, op === 'make-admin');
-    else if (op === 'disable' || op === 'enable') await store.setDisabled(u.id, op === 'disable');
+    let result: AdminMutationResult = 'ok';
+    if (op === 'make-admin' || op === 'remove-admin') result = await store.setAdmin(u.id, op === 'make-admin', m.actor);
+    else if (op === 'disable' || op === 'enable') result = await store.setDisabled(u.id, op === 'disable', m.actor);
     else note = ` (${await store.revokeSessions(u.id)})`;
+    if (result === 'not-admin') return deps.notFound(c);
+    if (result === 'last-admin') {
+      const err = 'Cannot remove or disable the last active admin.';
+      if (isHx(c)) return c.html(<UserOpForm ctx={ctx} u={u} op={op} modal error={err} />);
+      return page(c, <UserOpPage ctx={ctx} u={u} op={op} error={err} />, 400);
+    }
+    authz.invalidate();
     await store.audit(m.actor, OP_ACTION[op], { userId: u.id, name: u.displayName });
     return done(c, `${DONE_TEXT[op]}: ${u.displayName}${note}.`, `/admin/users/${u.id}`, op);
   });
@@ -279,6 +287,7 @@ export function mountAdmin<E extends Env>(app: Hono<E>, deps: AdminDeps): void {
     if (!role) return grantForm(c, a, undefined, { values, error: 'Choose a role.' }, 400);
     if (subject.subjectType === 'user' && !(await store.getUser(subject.subject!))) return grantForm(c, a, undefined, { values, error: 'That user no longer exists.' }, 400);
     const { grant, before } = await store.putGrant({ appId: a.id, ...subject, role, hidePayloads }, m.actor);
+    authz.invalidate();
     await store.audit(m.actor, before ? 'grant.update' : 'grant.create', await grantTarget(grant, before));
     return done(c, `${before ? 'Updated' : 'Added'}: ${roleLabel(role)}${hidePayloads ? ' (payloads hidden)' : ''} on ${a.name}.`, accessUrl(a.id), 'grant-saved');
   });
@@ -293,6 +302,7 @@ export function mountAdmin<E extends Env>(app: Hono<E>, deps: AdminDeps): void {
     if (!role) return grantForm(c, ga.a, ga.g, { values: { role: ga.g.role, hidePayloads }, error: 'Choose a role.' }, 400);
     const grant = await store.updateGrant(ga.g.id, { role, hidePayloads });
     if (!grant) return deps.notFound(c);
+    authz.invalidate();
     await store.audit(m.actor, 'grant.update', await grantTarget(grant, ga.g));
     return done(c, `Updated: ${roleLabel(role)}${hidePayloads ? ' (payloads hidden)' : ''} on ${ga.a.name}.`, accessUrl(ga.a.id), 'grant-saved');
   });
@@ -312,6 +322,7 @@ export function mountAdmin<E extends Env>(app: Hono<E>, deps: AdminDeps): void {
     if (!ga) return deps.notFound(c);
     const removed = await store.deleteGrant(ga.g.id);
     if (!removed) return deps.notFound(c);
+    authz.invalidate();
     await store.audit(m.actor, 'grant.delete', await grantTarget(removed));
     return done(c, `Removed access to ${ga.a.name}.`, accessUrl(ga.a.id), 'grant-removed');
   });
