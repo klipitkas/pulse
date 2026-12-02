@@ -6,7 +6,7 @@ Pulse is a lightweight, self-hosted dashboard for applications built with [DBOS 
 
 > Independent open-source project, **not affiliated with or endorsed by DBOS, Inc.** ("DBOS" is a trademark of DBOS, Inc.)
 
-![Pulse workflows dashboard](docs/screenshots/workflows.png)
+![Pulse walkthrough — overview, live workflows, step timeline, and forking](docs/screenshots/demo.gif)
 
 ## Table of Contents
 
@@ -14,6 +14,7 @@ Pulse is a lightweight, self-hosted dashboard for applications built with [DBOS 
   - [Connect to Your DBOS App (Docker)](#connect-to-your-dbos-app-docker)
   - [Try the Demo](#try-the-demo)
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [Requirements](#requirements)
 - [Production Setup](#production-setup)
   - [1. Create a Read-Only Role](#1-create-a-read-only-role)
@@ -76,7 +77,15 @@ Open **http://127.0.0.1:3000**.
 - **Actions (opt-in):** cancel, resume, and step-level fork with confirmation dialogs and an audit log.
 - **Multi-app & RBAC:** monitor multiple apps from one instance with optional OIDC / GitHub / proxy / password login and per-app read/write roles with payload hiding.
 
-![Forking a workflow from a chosen step](docs/screenshots/fork-dialog.png)
+## Screenshots
+
+| Overview | Workflow Detail & Step Timeline |
+|---|---|
+| ![Overview](docs/screenshots/overview.png) | ![Workflow detail](docs/screenshots/workflow-detail.png) |
+
+| Queues & Concurrency | Access Control (RBAC) |
+|---|---|
+| ![Queues](docs/screenshots/queues.png) | ![Access control](docs/screenshots/admin-access.png) |
 
 ## Requirements
 
