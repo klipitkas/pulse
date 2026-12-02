@@ -1,6 +1,6 @@
 {
   "name": "pulse",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Pulse — see the heartbeat of your DBOS workflows. A self-hosted dashboard for DBOS Transact applications.",
   "license": "MIT",
   "private": true,
